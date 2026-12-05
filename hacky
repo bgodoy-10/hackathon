@@ -1,0 +1,192 @@
+# starter data
+workshops = ("Game Design", "AI Chatbots", "Robotics")
+
+registrations = {
+    "maya": "Game Design",
+    "jordan": "AI Chatbots",
+    "alex": "Robotics",
+    "sam": "Game Design",
+    "taylor": "AI Chatbots"
+}
+
+checked_in = set()
+
+
+def show_menu():
+    # prints the menu options
+    print("\n========== HACKATHON CHECK-IN ==========\n")
+    print("1. View Workshops")
+    print("2. Look Up a Registration")
+    print("3. Check In a Student")
+    print("4. View Attendance Report")
+    print("5. Remove One Check-In")
+    print("6. Clear All Check-Ins")
+    print("7. Register a New Student")
+    print("8. Change a Student's Workshop")
+    print("9. View Check-Ins for One Workshop")
+    print("10. Exit\n")
+
+
+def get_student_name():
+    # strip() cuts off extra spaces and lower() handles capital letters
+    # keeps asking if nothing was typed
+    while True:
+        name = input("Enter student name: ").strip().lower()
+        if name:
+            return name
+        print("Name cannot be empty.")
+
+
+def view_workshops(workshop_options):
+    number = 1
+    for workshop in workshop_options:
+        print(f"{number}. {workshop}")
+        number += 1
+
+
+def choose_workshop(workshop_options):
+    # used by options 7, 8, and 9
+    view_workshops(workshop_options)
+    while True:
+        choice = input("Enter workshop number: ").strip()
+        if choice.isdecimal() and 1 <= int(choice) <= len(workshop_options):
+            # list starts at 1 but tuple positions start at 0
+            return workshop_options[int(choice) - 1]
+        print(f"Please enter a number from 1 to {len(workshop_options)}.")
+
+
+def look_up_registration(students):
+    name = get_student_name()
+    if name in students:
+        print(f"Workshop: {students[name]}")
+    else:
+        print("Student not found.")
+
+
+def check_in_student(students, arrived):
+    name = get_student_name()
+    if name not in students:
+        print("Student not found.")
+    elif name in arrived:
+        print("This student is already checked in.")
+    else:
+        arrived.add(name)
+        print(f"{name.title()} is now checked in.")
+
+
+def get_missing_students(students, arrived):
+    # everyone registered minus everyone who is here
+    return set(students.keys()) - arrived
+
+
+def print_names(names):
+    for name in sorted(names):
+        print(f"- {name.title()}")
+
+
+def view_attendance_report(students, arrived):
+    missing = get_missing_students(students, arrived)
+    print("\n========== ATTENDANCE REPORT ==========\n")
+    print(f"Registered students: {len(students)}")
+    print(f"Checked in: {len(arrived)}")
+    print(f"Still waiting for: {len(missing)}\n")
+    if missing:
+        print_names(missing)
+    else:
+        print("Everyone is checked in!")
+
+
+def remove_one_check_in(arrived):
+    if not arrived:
+        print("There are no check-ins to remove.")
+    else:
+        # pop() picks any student, not a specific one
+        name = arrived.pop()
+        print(f"Removed check-in for {name.title()}.")
+
+
+def clear_check_ins(arrived):
+    while True:
+        answer = input("Clear all check-ins? (yes/no): ").strip().lower()
+        if answer == "yes":
+            arrived.clear()
+            print("All check-ins have been cleared.")
+            return
+        if answer == "no":
+            print("Reset canceled.")
+            return
+        print("Please enter yes or no.")
+
+
+def register_student(students, workshop_options):
+    name = get_student_name()
+    if name in students:
+        print("This student is already registered.")
+        return
+    workshop = choose_workshop(workshop_options)
+    students[name] = workshop
+    print(f"{name.title()} is registered for {workshop}.")
+
+
+def change_workshop(students, workshop_options):
+    name = get_student_name()
+    if name not in students:
+        print("Student not found.")
+        return
+    print(f"Current workshop: {students[name]}")
+    students[name] = choose_workshop(workshop_options)
+    print(f"{name.title()} is now registered for {students[name]}.")
+
+
+def get_workshop_students(students, workshop):
+    # get everyone signed up for this workshop
+    names = set()
+    for name, assigned in students.items():
+        if assigned == workshop:
+            names.add(name)
+    return names
+
+
+def view_workshop_check_ins(students, arrived, workshop_options):
+    workshop = choose_workshop(workshop_options)
+    # & keeps only names that are in both sets
+    present = get_workshop_students(students, workshop) & arrived
+    print(f"\n========== {workshop.upper()} CHECK-INS ==========\n")
+    print(f"Checked in: {len(present)}")
+    if present:
+        print_names(present)
+    else:
+        print("Nobody has checked in for this workshop yet.")
+
+
+def main():
+    while True:
+        show_menu()
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            view_workshops(workshops)
+        elif choice == "2":
+            look_up_registration(registrations)
+        elif choice == "3":
+            check_in_student(registrations, checked_in)
+        elif choice == "4":
+            view_attendance_report(registrations, checked_in)
+        elif choice == "5":
+            remove_one_check_in(checked_in)
+        elif choice == "6":
+            clear_check_ins(checked_in)
+        elif choice == "7":
+            register_student(registrations, workshops)
+        elif choice == "8":
+            change_workshop(registrations, workshops)
+        elif choice == "9":
+            view_workshop_check_ins(registrations, checked_in, workshops)
+        elif choice == "10":
+            print("Goodbye! Enjoy the hackathon.")
+            break
+        else:
+            print("Invalid choice. Please enter a number from 1 to 10.")
+
+
+main()
